@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>闲鱼内容工作台</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/html-to-image.js"></script>
+  <script defer src="vendor/jszip.min.js"></script>
+  <script defer src="vendor/pdf.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <div>
+        <div class="brand-eyebrow">CONTENT TO LISTING</div>
+        <h1>闲鱼内容工作台</h1>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div id="apiStatus" class="status-pill">
+        <span class="status-dot"></span>
+        <span>正在检查火山接口</span>
+      </div>
+      <button id="openStylePicker" class="button button-secondary" type="button">
+        选择风格
+      </button>
+      <button id="exportAll" class="button button-primary" type="button">
+        导出整套
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="editor-panel">
+      <section class="editor-section source-section">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">00</span>
+            <h2>内容来源</h2>
+          </div>
+          <span class="section-note">链接、文件或正文</span>
+        </div>
+        <div class="field-stack">
+          <div class="source-link-row">
+            <label class="field">
+              <span>内容链接</span>
+              <input id="sourceUrl" type="url" placeholder="粘贴公开文章链接或网盘分享地址">
+            </label>
+            <button id="readSourceLink" class="button button-secondary" type="button">读取</button>
+          </div>
+          <label class="upload-zone">
+            <input id="sourceFile" type="file" accept=".txt,.md,.markdown,.html,.htm,.docx,.pdf">
+            <span class="upload-icon">＋</span>
+            <span>
+              <strong>上传内容文件</strong>
+              <small>支持 TXT、Markdown、HTML、DOCX、PDF</small>
+            </span>
+          </label>
+          <label class="field">
+            <span>正文内容</span>
+            <textarea id="sourceText" rows="6" placeholder="也可以直接粘贴文章、书籍正文或内容摘要"></textarea>
+          </label>
+          <button id="analyzeSource" class="button button-primary button-wide" type="button">
+            根据内容生成商品资料
+          </button>
+          <p id="sourceStatus" class="source-status" aria-live="polite">
+            支持自动提炼标题、卖点、人群和金句，生成后仍可手动修改。
+          </p>
+        </div>
+      </section>
+
+      <section class="editor-section">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">01</span>
+            <h2>商品信息</h2>
+          </div>
+          <span class="section-note">主图只使用这里的短文字</span>
+        </div>
+        <div class="field-stack">
+          <label class="field">
+            <span>商品标题</span>
+            <input id="titleInput" type="text" maxlength="40" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>价值副标题</span>
+            <input id="subtitleInput" type="text" maxlength="48" autocomplete="off">
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>内容数量</span>
+              <input id="countInput" type="text" maxlength="16" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>页数</span>
+              <input id="pagesInput" type="text" maxlength="16" autocomplete="off">
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>售价</span>
+              <input id="priceInput" type="text" maxlength="16" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>内容格式</span>
+              <input id="formatInput" type="text" maxlength="20" autocomplete="off">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="editor-section">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">02</span>
+            <h2>内容卖点</h2>
+          </div>
+          <span class="section-note">每行一条，正文模板自动排版</span>
+        </div>
+        <div class="field-stack">
+          <label class="field">
+            <span>三条核心价值</span>
+            <textarea id="benefitsInput" rows="3"></textarea>
+          </label>
+          <label class="field">
+            <span>适合人群</span>
+            <textarea id="audienceInput" rows="3"></textarea>
+          </label>
+          <label class="field">
+            <span>三句内容金句</span>
+            <textarea id="highlightsInput" rows="3"></textarea>
+          </label>
+          <label class="field">
+            <span>目标读者概述</span>
+            <input id="audienceSummaryInput" type="text" maxlength="60" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>视觉气质</span>
+            <input id="toneInput" type="text" maxlength="60" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>购买说明</span>
+            <textarea id="noticeInput" rows="2"></textarea>
+          </label>
+        </div>
+      </section>
+
+      <section class="editor-section style-section">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">03</span>
+            <h2>主图风格</h2>
+          </div>
+          <button id="openStylePickerInline" class="text-button" type="button">查看 49 套</button>
+        </div>
+        <button id="selectedStyleCard" class="selected-style" type="button">
+          <img id="selectedStyleImage" alt="">
+          <span class="selected-style-copy">
+            <span id="selectedStyleCategory" class="mini-label"></span>
+            <strong id="selectedStyleName"></strong>
+            <span id="selectedStyleBestFor"></span>
+          </span>
+          <span class="selected-style-arrow" aria-hidden="true">↗</span>
+        </button>
+      </section>
+
+      <section class="editor-section action-section">
+        <button id="generateMain" class="button button-primary button-wide" type="button">
+          生成 AI 主图
+        </button>
+        <button id="regenerateCopy" class="button button-secondary button-wide" type="button">
+          重新生成标题与文案
+        </button>
+        <p class="action-note">只有主图会调用火山引擎；5 张副图与文案均在本地生成。</p>
+        <details id="directApiPanel" class="direct-api-panel" hidden>
+          <summary>Windows 单文件版：配置火山 API</summary>
+          <div class="field-stack">
+            <label class="field">
+              <span>API Key</span>
+              <input id="directApiKey" type="password" autocomplete="off" placeholder="仅在本机浏览器中使用">
+            </label>
+            <label class="field">
+              <span>图片模型</span>
+              <input id="directModel" type="text" value="doubao-seedream-5-0-flash-260915">
+            </label>
+            <label class="remember-check">
+              <input id="rememberApiKey" type="checkbox">
+              <span>记住在本机浏览器中</span>
+            </label>
+            <p class="action-note">Key 会直接从当前电脑请求火山接口，不经过第三方服务器。</p>
+          </div>
+        </details>
+      </section>
+    </aside>
+
+    <section class="preview-panel">
+      <div class="preview-toolbar">
+        <div class="view-tabs" role="tablist" aria-label="预览类型">
+          <button class="view-tab active" data-view="main" role="tab" aria-selected="true">AI 主图</button>
+          <button class="view-tab" data-view="templates" role="tab" aria-selected="false">模板副图</button>
+          <button class="view-tab" data-view="copy" role="tab" aria-selected="false">标题与文案</button>
+        </div>
+        <div class="preview-meta">
+          <span id="previewHint">1 张主图 + 5 张副图</span>
+          <button id="downloadCurrent" class="text-button" type="button">下载当前</button>
+        </div>
+      </div>
+      <div id="previewContent" class="preview-content" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div id="styleModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="style-dialog" role="dialog" aria-modal="true" aria-labelledby="styleDialogTitle">
+      <header class="style-dialog-head">
+        <div>
+          <span class="brand-eyebrow">VISUAL LANGUAGE</span>
+          <h2 id="styleDialogTitle">选择主图风格</h2>
+          <p>参考图只决定视觉语言，主图会根据你的商品信息重新生成。</p>
+        </div>
+        <button id="closeStyleModal" class="icon-button" type="button" aria-label="关闭">×</button>
+      </header>
+      <div class="style-filters">
+        <label class="search-field">
+          <span class="sr-only">搜索风格</span>
+          <input id="styleSearch" type="search" placeholder="搜索风格或适用场景">
+        </label>
+        <div id="categoryFilters" class="category-filters"></div>
+      </div>
+      <div id="styleGrid" class="style-grid"></div>
+    </section>
+  </div>
+
+  <div id="exportStage" class="export-stage" aria-hidden="true"></div>
+  <div id="toast" class="toast" hidden></div>
+</body>
+</html>

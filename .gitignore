@@ -1,0 +1,14 @@
+.DS_Store
+.env
+.env.*
+*.log
+*.key
+*.pem
+
+generated/*
+!generated/.gitkeep
+
+node_modules/
+coverage/
+.idea/
+.vscode/
