@@ -3087,6 +3087,20 @@ ${state.notice}`;
   }
 
   async function init() {
+    if (location.protocol === 'file:' && !window.__XIANYU_STYLES__?.styles) {
+      const standaloneUrl = new URL('../dist/闲鱼内容工作台-Windows.html', location.href).href;
+      elements.previewContent.innerHTML = `
+        <div class="empty-state">
+          <div>
+            <p>当前打开的是源码入口，需要本地服务器。</p>
+            <p>正在切换到 Windows 单文件版。</p>
+            <p><a class="button button-primary" href="${escapeHtml(standaloneUrl)}">如果没有自动跳转，请点这里</a></p>
+          </div>
+        </div>
+      `;
+      setTimeout(() => location.replace(standaloneUrl), 900);
+      return;
+    }
     bindInputs();
     if (location.protocol === 'file:') loadDirectConfig();
     try {
