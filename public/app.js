@@ -545,7 +545,10 @@
   }
 
   async function readSourceLink() {
-    const url = elements.sourceUrl.value.trim();
+    const rawInput = elements.sourceUrl.value.trim();
+    const urlMatch = rawInput.match(/https?:\/\/[^\s<>"']+/i);
+    const url = (urlMatch?.[0] || rawInput)
+      .replace(/[，。！？、；：,.!;:)\]}）】]+$/gu, '');
     state.sourceUrl = url;
     saveStateSoon();
     if (!url) {
@@ -560,8 +563,9 @@
       setSourceStatus('链接格式不正确', 'error');
       return;
     }
+    elements.sourceUrl.value = parsedUrl.href;
     if (/(pan\.quark\.cn|pan\.baidu\.com|aliyundrive\.com|alipan\.com|115\.com|123pan\.com)/.test(parsedUrl.hostname)) {
-      setSourceStatus('网盘链接需要登录且禁止网页跨域读取，请下载文件后上传，或复制正文粘贴到下方。', 'error');
+      setSourceStatus('已识别到网盘链接。网盘内容需要登录且禁止网页跨域读取；请下载文件后上传，或复制正文粘贴到下方。', 'error');
       return;
     }
     elements.readSourceLink.disabled = true;

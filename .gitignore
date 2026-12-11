@@ -4,6 +4,7 @@
 *.log
 *.key
 *.pem
+*.zip
 
 generated/*
 !generated/.gitkeep

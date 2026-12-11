@@ -415,6 +415,12 @@ textarea:focus-visible {
   font-weight: 650;
 }
 
+.field-help {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
 .field input,
 .field textarea,
 .search-field input {

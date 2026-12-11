@@ -423,6 +423,12 @@ textarea:focus-visible {
   font-weight: 650;
 }
 
+.field-help {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
 .field input,
 .field textarea,
 .search-field input {
@@ -1525,7 +1531,8 @@ textarea:focus-visible {
           <div class="source-link-row">
             <label class="field">
               <span>内容链接</span>
-              <input id="sourceUrl" type="url" placeholder="粘贴公开文章链接或网盘分享地址">
+              <input id="sourceUrl" type="text" placeholder="粘贴公开文章链接或整段分享文案">
+              <small class="field-help">会自动从分享文案中提取网址</small>
             </label>
             <button id="readSourceLink" class="button button-secondary" type="button">读取</button>
           </div>
@@ -2305,7 +2312,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   }
 
   async function readSourceLink() {
-    const url = elements.sourceUrl.value.trim();
+    const rawInput = elements.sourceUrl.value.trim();
+    const urlMatch = rawInput.match(/https?:\/\/[^\s<>"']+/i);
+    const url = (urlMatch?.[0] || rawInput)
+      .replace(/[，。！？、；：,.!;:)\]}）】]+$/gu, '');
     state.sourceUrl = url;
     saveStateSoon();
     if (!url) {
@@ -2320,8 +2330,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       setSourceStatus('链接格式不正确', 'error');
       return;
     }
+    elements.sourceUrl.value = parsedUrl.href;
     if (/(pan\.quark\.cn|pan\.baidu\.com|aliyundrive\.com|alipan\.com|115\.com|123pan\.com)/.test(parsedUrl.hostname)) {
-      setSourceStatus('网盘链接需要登录且禁止网页跨域读取，请下载文件后上传，或复制正文粘贴到下方。', 'error');
+      setSourceStatus('已识别到网盘链接。网盘内容需要登录且禁止网页跨域读取；请下载文件后上传，或复制正文粘贴到下方。', 'error');
       return;
     }
     elements.readSourceLink.disabled = true;
