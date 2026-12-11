@@ -30,6 +30,7 @@
       '先问依据，别急着证明自己',
       '敢说不，才守得住自己的位置',
     ].join('\n'),
+    topicsText: '需求拆解\n功能落地\n本地保存\n直接复用',
     audienceSummary: '正在经历关系内耗、边界模糊的人',
     tone: '温柔、清醒、有力量',
     notice: '下单前请确认内容与格式；虚拟内容请遵守平台规则。',
@@ -58,6 +59,7 @@
     benefitsInput: 'benefitsText',
     audienceInput: 'audienceText',
     highlightsInput: 'highlightsText',
+    topicsInput: 'topicsText',
     audienceSummaryInput: 'audienceSummary',
     toneInput: 'tone',
     noticeInput: 'notice',
@@ -425,6 +427,7 @@
     state.benefitsText = analysis.benefitsText;
     state.audienceText = analysis.audienceText;
     state.highlightsText = analysis.highlightsText;
+    state.topicsText = analysis.keywords.slice(0, 4).join('\n');
     state.audienceSummary = analysis.audienceSummary;
     state.tone = analysis.tone;
     state.sourceUrl = sourceUrl || state.sourceUrl;
@@ -728,17 +731,27 @@
       '先问依据，别急着证明自己',
       '敢说不，才守得住自己的位置',
     ]);
+    const topics = lines(state.topicsText, 4);
+    [
+      '需求拆解',
+      '功能落地',
+      '本地保存',
+      '直接复用',
+    ].forEach((fallback) => {
+      if (topics.length < 4) topics.push(fallback);
+    });
+    const priceText = state.price ? `¥${state.price}` : '以实际标价为准';
 
     if (type === 'benefits') {
       return `
-        ${pageHeader('01', '为什么值得读', '这套内容，能帮你什么', '不是让你变得尖锐，而是从关系里重新站稳自己。')}
+        ${pageHeader('01', '为什么值得读', '这套内容，能帮你什么', '把零散需求整理成可以直接照着执行的完整方案。')}
         <div class="benefit-list">
           ${benefits.map((benefit, index) => `
             <article class="benefit-item">
               <span class="benefit-index">0${index + 1}</span>
               <div class="benefit-copy">
                 <strong>${escapeHtml(benefit)}</strong>
-                <span>${escapeHtml(['先从看懂开始，再练习回应与退出。', '把注意力从证明自己，移回真实需要。', '边界不是攻击，是保护自己继续生活。'][index])}</span>
+                <span>${escapeHtml(['先从场景出发，再明确页面与功能。', '把重复劳动交给模板，把时间留给使用。', '先做出可用版本，再逐步完善细节。'][index])}</span>
               </div>
             </article>
           `).join('')}
@@ -749,11 +762,11 @@
 
     if (type === 'overview') {
       return `
-        ${pageHeader('02', '内容概览', '一次读懂关系里的边界', state.subtitle)}
+        ${pageHeader('02', '内容概览', '一次看清整套内容结构', state.subtitle)}
         <div class="stat-layout">
           <section class="stat-card">
             <span class="stat-value">${escapeHtml(count.value)}</span>
-            <p class="stat-unit">${escapeHtml(count.unit)}真实关系场景</p>
+            <p class="stat-unit">${escapeHtml(count.unit)}现成工作台方案</p>
           </section>
           <section class="stat-card accent">
             <span class="stat-value">${escapeHtml(pages.value)}</span>
@@ -761,10 +774,7 @@
           </section>
         </div>
         <div class="theme-strip">
-          <span class="theme-chip">关系识别</span>
-          <span class="theme-chip">情绪脱钩</span>
-          <span class="theme-chip">边界建立</span>
-          <span class="theme-chip">冲突应对</span>
+          ${topics.map((topic) => `<span class="theme-chip">${escapeHtml(topic)}</span>`).join('')}
         </div>
         ${pageFooter(`适合：${state.audienceSummary}`)}
       `;
@@ -772,7 +782,7 @@
 
     if (type === 'audience') {
       return `
-        ${pageHeader('03', '适合这样的你', '如果你也正在经历这些', '不一定是你太敏感，可能是边界一直被忽略。')}
+        ${pageHeader('03', '适合这样的你', '这套内容适合谁', '找到最接近自己的场景，直接复制对应方案。')}
         <div class="audience-list">
           ${audiences.map((audience) => `
             <div class="audience-row">
@@ -781,7 +791,7 @@
             </div>
           `).join('')}
         </div>
-        ${pageFooter('先照顾感受，再决定怎么回应')}
+        ${pageFooter('先找到场景，再套用方案')}
       `;
     }
 
@@ -799,9 +809,9 @@
       ${pageHeader('05', '下单须知', '购买前请确认', '把信息说清楚，彼此都更安心。')}
       <div class="details-grid">
         <section class="detail-card"><span>内容数量</span><strong>${escapeHtml(state.count)}</strong></section>
-        <section class="detail-card"><span>内容页数</span><strong>${escapeHtml(state.pages)}</strong></section>
+        <section class="detail-card"><span>内容体量</span><strong>${escapeHtml(state.pages)}</strong></section>
         <section class="detail-card"><span>文件格式</span><strong>${escapeHtml(state.format)}</strong></section>
-        <section class="detail-card"><span>标价</span><strong>¥${escapeHtml(state.price || '以实际标价为准')}</strong></section>
+        <section class="detail-card"><span>标价</span><strong>${escapeHtml(priceText)}</strong></section>
       </div>
       <div class="notice-card">
         <strong>购买说明</strong>
@@ -866,15 +876,15 @@
     const numericCount = String(state.count || '').match(/\d+/)?.[0] || state.count;
     const titles = [
       `《${state.title}》｜${state.subtitle}`,
-      `总被人拿捏？先把这${state.count}看完`,
-      `不是教你变凶，是学会保护自己｜${state.title}`,
-      `${numericCount}个关系困境，讲透边界、回怼与止损`,
-      `一冲突就内耗的人，建议先读这套《${state.title}》`,
+      `${benefits[1] || benefits[0]}｜${state.count}现成方案`,
+      `不想从零开始？${state.count}现成方案直接照着做`,
+      `${state.title}｜${state.format}，打开就能用`,
+      `${audiences[0]}，建议先看看这${numericCount}套模板`,
     ];
     const body = `《${state.title}》
 ${state.subtitle}
 
-不是教你变得尖锐，而是帮你在关系里重新站稳自己。
+这套内容围绕“${state.audienceSummary || state.subtitle}”整理，重点不是堆砌概念，而是把需求、功能和使用步骤拆成可以直接照着执行的结构。
 
 这套内容适合：
 ${audiences.map((item) => `· ${item}`).join('\n')}
@@ -887,9 +897,9 @@ ${highlights.map((item) => `“${item}”`).join('\n')}
 
 内容信息：
 · 数量：${state.count}
-· 页数：${state.pages}
+· 内容体量：${state.pages}
 · 格式：${state.format}
-· 标价：¥${state.price || '以实际标价为准'}
+· 标价：${state.price ? `¥${state.price}` : '以实际标价为准'}
 
 购买说明：
 ${state.notice}`;
